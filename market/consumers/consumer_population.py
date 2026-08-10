@@ -9,7 +9,11 @@ class ConsumerPopulation:
     Usually there is only 1 population per economy but even if not they don't connect to each other.
     """
 
-    def __init__(self, name: str, segments: list[ConsumerSegment], target_layer: Layer):
+    def __init__(self, name: str, segments: list[ConsumerSegment], target_layer: Layer, config = {}):
         self.name = name
         self.segments = segments
         self.target_layer = target_layer
+        self.config = config
+
+    def customizeSegments(self) -> None:
+        pass
