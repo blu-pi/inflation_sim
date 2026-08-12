@@ -1,8 +1,11 @@
 
+import warnings
+
 from market.consumers.bias_map import BiasMap
 from market.products.types import AnyProduct
 from util.priority import Priority
 
+#TODO call to create Prio band scalars based off completed bias map.
 
 class ConsumerSegment:
     """
@@ -36,3 +39,30 @@ class ConsumerSegment:
             product: (value / value_totals[priority], priority)
             for product, (value, priority) in values.items()
         }
+
+    def rescaleForBandSizes(self, prio_scalar: dict[Priority, float]) -> dict[Priority, float]:
+        """
+        Rescale an existing prio scalar by the distribution of target products across priority bands.
+
+        This does not compute band weights from scratch — it only transforms the given scalar:
+        a priority band holding more products than the average band gets proportionally more bias,
+        and a band holding fewer than average gets proportionally less.
+        """
+        band_count = len(self.bias_map.priority_mapping)
+        total_products = len(self.bias_map.target_products)
+        avg_size = total_products / band_count if band_count else 0.0
+
+        out = {}
+        for prio, targets in self.bias_map.priority_mapping:
+            if prio in prio_scalar:
+                factor = (len(targets) / avg_size) if avg_size else 1.0
+                out[prio] = prio_scalar[prio] * factor
+            elif len(targets) > 0:
+                warnings.warn(
+                    f"Priority band {prio} holds {len(targets)} target product(s) "
+                    f"but is missing from prio_scalar — those products will get zero bias weight. "
+                    f"This is almost certainly a configuration mismatch between the scalar and the bias map.",
+                    RuntimeWarning,
+                    stacklevel=2,
+                )
+        return out
