@@ -26,7 +26,7 @@ class BiasMap:
         """
         No bias demand mapping.
         Useful if sim can determine it's own priorities over time.
-        Poor way to begin init for more complex mapping. (inefficient)
+        Poor way to begin init for more complex mapping. Overwrite may not be super efficient.
         """
         self.priority_mapping[Priority.NONE] = self.target_products
         self.perceived_utilities = {p: [1, Priority.NONE] for p in self.target_products}

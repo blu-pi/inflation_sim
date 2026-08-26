@@ -7,6 +7,7 @@ from util.stats import DescriptiveStats, StatsCollection
 if TYPE_CHECKING:
     from market.economy import Economy
 
+#TODO ConsumerGroupRecord and integrate into snapshot if consumer population exists in the economy
 
 class ProductRecord:
     def __init__(

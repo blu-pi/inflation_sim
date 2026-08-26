@@ -2,6 +2,7 @@
 import warnings
 
 from market.consumers.bias_map import BiasMap
+from market.consumers.prio_scalars import PrioScaling
 from market.products.types import AnyProduct
 from util.priority import Priority
 
@@ -12,11 +13,13 @@ class ConsumerSegment:
     Mirror of basic Product class but for consumers. Individual consumers not used, treated as group with shared budget.
     """
 
-    def __init__(self, name: str, budget: float, size: int, bias_map: BiasMap):
+    def __init__(self, name: str, budget: float, size: int, bias_map: BiasMap, prio_scaling: PrioScaling):
         self.name = name
         self.budget = budget
         self.size = size
         self.bias_map = bias_map
+        self.base_prio_scaling = prio_scaling #base values
+        self.weighted_prio_scaling = self.rescaleForBandSizes()
 
     def makeRelativeValueMap(self) -> dict[AnyProduct, tuple[float, Priority]]:
         """
@@ -40,7 +43,7 @@ class ConsumerSegment:
             for product, (value, priority) in values.items()
         }
 
-    def rescaleForBandSizes(self, prio_scalar: dict[Priority, float]) -> dict[Priority, float]:
+    def rescaleForBandSizes(self) -> dict[Priority, float]:
         """
         Rescale an existing prio scalar by the distribution of target products across priority bands.
 
@@ -54,9 +57,9 @@ class ConsumerSegment:
 
         out = {}
         for prio, targets in self.bias_map.priority_mapping:
-            if prio in prio_scalar:
+            if prio in self.base_prio_scaling:
                 factor = (len(targets) / avg_size) if avg_size else 1.0
-                out[prio] = prio_scalar[prio] * factor
+                out[prio] = self.base_prio_scaling[prio] * factor
             elif len(targets) > 0:
                 warnings.warn(
                     f"Priority band {prio} holds {len(targets)} target product(s) "

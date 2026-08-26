@@ -20,7 +20,8 @@ class Economy:
     The creator and manager of the economy. Responsible for creating products, organising them into layers, and connecting them together to create a supply chain.
     """
     #layer creation order: Globals, Raw, Processed, Consumer
-    #consider renaming
+    #Will be overwritten with user input args using hardcoded vals as keys for arg_dict
+    #TODO rename consumer_args globally to consumer_product_args. 
     LAYER_ARGS = {
         GlobalMaterial : "global_args",
         RawMaterial : "raw_args",
@@ -41,10 +42,11 @@ class Economy:
         self.id : int = None #assigned by Simulation when registered
         self.parent_id : int = None #set by fork() on the clone; stays None for root economies
         self.creation_step : int = None #set by fork() on the clone; stays None for root economies
-        #TODO handle args for abstract product types (if even needed)
 
         self.createLayers(arg_dicts)
         self.connectAllLayers()
+        #Now init consumer groups and add all to consumer population
+
 
         self.layers : dict[AnyProduct, Layer]
         self.snapshots : dict[int,EconomySnapshot] = {}
@@ -53,6 +55,7 @@ class Economy:
         """
         Create all instances of products and organise into layers based on what type of Product they are.
         Layers represent essentially 1 step of production in the economy.
+        Does NOT handle consumer groups!
         """
         for material_type, arg_key in Economy.LAYER_ARGS.items():
             material_type : AnyProduct
@@ -120,6 +123,7 @@ class Economy:
         """
         Make a clone of an existing economy at current time-step using deepcopy().
         """
+        #TODO optional new name entry in UI to be passed here.
         clone = copy.deepcopy(self)
         clone.id = None
         clone.parent_id = self.id

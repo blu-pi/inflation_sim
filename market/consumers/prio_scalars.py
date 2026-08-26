@@ -43,7 +43,7 @@ class LinearScale(PrioScaling):
         self.gradient = gradient
         self._populateVals()
 
-    def repopulateVals(self, included: list[Priority]) -> None:
+    def _repopulateVals(self, included: list[Priority]) -> None:
         """
         Redo bias clacs mid sim. Might be better practise to just make a new economy but I'll allow it.
         Will emit quite generic PrioScalingChangeEvent.
@@ -53,7 +53,7 @@ class LinearScale(PrioScaling):
 
     def _populateVals(self, included: list[Priority] = None, emit_event: bool = False) -> None:
         if included is None:
-            included = list(Priority)
+            included = list(Priority) #include all
         sorted_prios = sorted(included, key=lambda p: p.value)
         self.vals = {
             prio: 1.0 + i * self.gradient
