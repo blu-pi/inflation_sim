@@ -21,12 +21,38 @@ class BiasMap:
 
         if make_nulls:
             self._initNullMap()
+
+    def isPopulated(self) -> bool:
+        """Naive check if base dictionaries are populated"""
+        return self.priority_mapping != {} and self.perceived_utilities != {}
+
+    def isConfigured(self) -> bool:
+        """
+        Thorough check if every target product is assigned a priority and a utility value in the bias_map.
+        Additionally checks if prio set in percieved_utilities matches priority_mapping.
+        """
+        fault_count = 0
+        for product in self.target_products:
+            prod_prio = self.getPrio(product)
+            prod_util = self.getUtil(product)
+            if prod_prio is None or prod_util is None:
+                fault_count += 1
+                print(f"Error {fault_count}: {product} not found in bias map's percieved_utilities dict.")
+                continue
+            if product not in self.priority_mapping[prod_prio]:
+                fault_count += 1
+                print(f"Error {fault_count}: {product} Priority assignment mismatch!")
+                print(f"Assigned prio: {prod_prio} in percieved_utilities but not found at that prio in priority_mapping")
+
+        print(f"Total faults found: {fault_count}")      
+        return fault_count == 0
         
     def _initNullMap(self) -> None:
         """
         No bias demand mapping.
         Useful if sim can determine it's own priorities over time.
         Poor way to begin init for more complex mapping. Overwrite may not be super efficient.
+        Overwrite can also be tricky to perform 100% correctly.
         """
         self.priority_mapping[Priority.NONE] = self.target_products
         self.perceived_utilities = {p: [1, Priority.NONE] for p in self.target_products}
@@ -74,7 +100,7 @@ class BiasMap:
         Use with caution.
         """
         if utilities is None or len(utilities) != len(targets):
-            utilities = [0] * len(targets)
+            utilities = [1] * len(targets)
 
         self.priority_mapping[prio] = set(targets)
         for util, product in zip(utilities,targets):

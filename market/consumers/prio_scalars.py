@@ -2,6 +2,7 @@
 from util.priority import Priority
 
 class PrioScaling:
+    """Absolute weighting value assignment for given Priority levels. Later normalised and used as coefficient."""
 
     def __init__(self, name: str = None):
         self.name = name

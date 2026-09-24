@@ -2,6 +2,7 @@
 #section sim_args 
 #argument economy_name: "String, Display name of the economy being created."
 #argument use_globals: "True/Flase, include global materials in simulation. Global materials are products used as components for every composite product. E.g. eletricity"
+#argument include_demand: "True/False, simulate consumers that will attempt to purchase consumer products. Automatically assigns demand behaviour to all Products to propergate demand through the economy."
 
 #section product_args
 #argument track_costs: "True/False, save measured costs at each time step for later analysis."

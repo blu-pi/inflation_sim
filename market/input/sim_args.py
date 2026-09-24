@@ -17,7 +17,8 @@ class SimArgs(ArgDict):
 
     DEFAULTS = {
         "economy_name" : "root",
-        "use_globals" : False
+        "use_globals" : False,
+        "include_demand" : False
     }
 
     def __init__(self, args: dict):
