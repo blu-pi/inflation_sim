@@ -26,3 +26,9 @@
 #section consumer_args
 #argument layer_size: "Integer, total number of consumer products in the simulation."
 #argument num_preferred_components: "Integer, target number of components required for making any consumer product. Shared by ALL composites."
+
+#section demand_args
+#argument connection_preset: "Consumer bias preset used to build each segment's bias map. Only 'nobias' is available for now."
+#argument num_segments: "Integer, number of consumer segments to generate."
+#argument segment_budgets: "Comma-separated floats, one budget per consumer segment. Missing entries fall back to 400."
+#argument segment_sizes: "Comma-separated integers, one size per consumer segment. Missing entries fall back to 40."

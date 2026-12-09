@@ -18,25 +18,23 @@ class ConsumerPopulation:
         self.config = config
 
     def makeSegments(self) -> None:
-        num_segments: int = self.config.get("num_segments", default=4)
-        names: list[str] = self.config.get("segment_names", default=[])
-        budgets: list[float] = self.config.get("segment_budgets", default=[])
-        sizes: list[int] = self.config.get("segment_sizes", default=[])
+        num_segments: int = self.config.get("num_segments", 4)
+        names: list[str] = self.config.get("segment_names", [])
+        budgets: list[float] = self.config.get("segment_budgets", [])
+        sizes: list[int] = self.config.get("segment_sizes", [])
 
-        target_products = self.target_layer.getMembers()
-        #TODO populatePriority for bias maps still needed.
         for i in range(num_segments):
 
-            name: str = f"ConsumerSeg{i} @ {self.target_layer}"
-            if len(names) >= i:
+            name: str = f"ConsumerSeg{i} @ {self.target_layer.layer_name}"
+            if i < len(names):
                 name = names[i]
 
             budget: float = 400
-            if len(budgets) >= i:
+            if i < len(budgets):
                 budget = budgets[i]
                 
             size: int = 40
-            if len(sizes) >= i:
+            if i < len(sizes):
                 size = sizes[i]   
 
             scaling = UnbiasedScale()

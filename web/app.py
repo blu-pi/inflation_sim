@@ -15,7 +15,7 @@ from market.analytics.timeseries import EconomyTimeSeries
 from market.economy import Economy
 from market.graph import Graph
 from market.input.sim_args import (
-    CompositeArgs, ConsumerArgs, GlobalsArgs,
+    CompositeArgs, ConsumerArgs, DemandArgs, GlobalsArgs,
     ProcessedArgs, ProductArgs, RawArgs, SimArgs,
 )
 from market.products.base import Product
@@ -38,6 +38,7 @@ ARG_CLASSES: list[tuple] = [
     ('raw_args',       RawArgs),
     ('processed_args', ProcessedArgs),
     ('consumer_args',  ConsumerArgs),
+    ('demand_args',    DemandArgs),
 ]
 
 
@@ -225,6 +226,8 @@ def run_simulation():
             form_key = f'{key}.{field}'
             if type(default) is bool:
                 user_input[field] = form_key in form
+            elif type(default) is list:
+                user_input[field] = form.get(form_key) or default[0]
             elif form_key in form and form[form_key] != '':
                 user_input[field] = _coerce(form[form_key], default)
         arg_dicts[key] = cls(user_input)

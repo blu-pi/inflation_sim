@@ -95,3 +95,37 @@ class ConsumerArgs(ArgDict):
 
     def __init__(self, args: dict):
         super().__init__(args)
+
+
+class DemandArgs(ArgDict):
+    """Arguments controlling how the consumer population is generated."""
+
+    DEFAULTS = {
+        "connection_preset" : ["nobias"],
+        "num_segments" : 4,
+        "segment_budgets" : "400,400,400,400",
+        "segment_sizes" : "40,40,40,40"
+    }
+
+    def __init__(self, args: dict):
+        super().__init__(args)
+
+    def getPopulationConfig(self) -> dict:
+        preset = self.conts["connection_preset"]
+        if isinstance(preset, list):
+            preset = preset[0]
+        return {
+            "connection_preset": preset,
+            "num_segments": self.conts["num_segments"],
+            "segment_names": [],
+            "segment_budgets": self._parseList(self.conts.get("segment_budgets", ""), float),
+            "segment_sizes": self._parseList(self.conts.get("segment_sizes", ""), int),
+        }
+
+    @staticmethod
+    def _parseList(raw, target):
+        if isinstance(raw, str):
+            return [target(x.strip()) for x in raw.split(",") if x.strip()]
+        if isinstance(raw, (list, tuple)):
+            return [target(x) for x in raw]
+        return []

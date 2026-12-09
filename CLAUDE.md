@@ -85,6 +85,8 @@ Each `ArgDict` subclass (in [market/input/sim_args.py](market/input/sim_args.py)
 
 `SimArgs` includes `economy_name` (display name shown in timeline lanes and modals) and `use_globals`. Each non-Globals layer args dict has its own `layer_size`; processed/consumer layers also expose `num_preferred_components`.
 
+`DemandArgs` (`demand_args`) controls consumer generation when `include_demand` is ticked: `connection_preset` (only `nobias` is implemented), `num_segments`, and comma-separated `segment_budgets` / `segment_sizes`. When `include_demand` is true, `Economy.__init__` builds a `ConsumerPopulation`, generates its segments, and wires each segment's `BiasMap` via the chosen preset.
+
 **Multi-run state:** Products do not use class-level instance lists; every product belongs to exactly one `Layer` owned by exactly one `Economy`. Multiple economies coexist independently within `Simulation.economies`. The web form's optional `attach_to_group` field (set via the `?group_id=` query param on `/`) lets a new economy attach to an existing group instead of starting a new lane.
 
 ## Web Layer (`web/`)

@@ -4,6 +4,9 @@ import copy
 from market.graph import Graph
 from market.input.sim_args import ArgDict
 
+from market.consumers.consumer_population import ConsumerPopulation
+from market.consumers.segment_connection import buildConnection
+
 from market.products.base import Product
 from market.products.composites import Composite
 from market.products.consumer_goods import ConsumerProduct
@@ -45,9 +48,9 @@ class Economy:
 
         self.createLayers(arg_dicts)
         self.connectAllLayers()
+        self.consumer_population : ConsumerPopulation = None
         if self.sim_args["include_demand"]:
-            pass
-            #Now init consumer groups and add all to consumer population
+            self.buildConsumerPopulation(arg_dicts)
 
         self.layers : dict[AnyProduct, Layer]
         self.snapshots : dict[int,EconomySnapshot] = {}
@@ -100,6 +103,27 @@ class Economy:
                     layer.wireGlobals(global_materials)
 
         self.graph = Graph(consumer_layer)
+
+
+    def buildConsumerPopulation(self, arg_dicts : dict[str,ArgDict]) -> None:
+        """
+        Create the consumer population that demands ConsumerProducts. Generates
+        consumer segments and wires each segment's bias map via the configured
+        connection preset.
+        """
+        demand_args = arg_dicts.get("demand_args")
+        config = demand_args.getPopulationConfig() if demand_args else {}
+        target_layer = self.layers[ConsumerProduct]
+
+        population = ConsumerPopulation("consumer_population", target_layer, config)
+        population.makeSegments()
+
+        preset = config.get("connection_preset", "nobias")
+        for segment in population.segments.values():
+            bias_map = buildConnection(preset, segment, target_layer, config)
+            segment.wire(bias_map)
+
+        self.consumer_population = population
 
 
     def runNextTimeStep(self) -> None:

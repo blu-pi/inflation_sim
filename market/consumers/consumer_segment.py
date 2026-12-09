@@ -56,11 +56,12 @@ class ConsumerSegment:
         total_products = len(self.bias_map.target_products)
         avg_size = total_products / band_count if band_count else 0.0
 
+        base_vals = getattr(self.base_prio_scaling, "vals", {})
         out = {}
-        for prio, targets in self.bias_map.priority_mapping:
-            if prio in self.base_prio_scaling:
+        for prio, targets in self.bias_map.priority_mapping.items():
+            if prio in base_vals:
                 factor = (len(targets) / avg_size) if avg_size else 1.0
-                out[prio] = self.base_prio_scaling[prio] * factor
+                out[prio] = base_vals[prio] * factor
             elif len(targets) > 0:
                 warnings.warn(
                     f"Priority band {prio} holds {len(targets)} target product(s) "
