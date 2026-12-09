@@ -92,7 +92,7 @@ class BiasMap:
     def populatePriority(self, prio: Priority, targets: list[AnyProduct], utilities: list[float] = None) -> None:
         """
         Overwrite exisitng entries at current priority level with targets input.
-        Target products do not have to be in ampping already (honestly ideal if they aren't)
+        Target products do not have to be in mapping already (honestly ideal if they aren't)
         If member of targets already in priority mapping at different priority level, it will be duplicated.
         Such duplication does not necessarily cause errors but results in unwanted behaviour regarding demand allocation.
         This duplication does not occur in percieved util dict as it's keyed by target's hash.

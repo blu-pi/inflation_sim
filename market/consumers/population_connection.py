@@ -1,5 +1,8 @@
+import math
 
 from market.consumers.consumer_population import ConsumerPopulation
+from market.products.product_layer import Layer
+from util.priority import Priority
 
 
 class PopulationConnection:
@@ -7,17 +10,6 @@ class PopulationConnection:
     Bias map configurator presets for a consumer population.
     """
 
-    def __init__(self, consumer_population : ConsumerPopulation):
+    def __init__(self, consumer_population : ConsumerPopulation, target_layer : Layer):
         self.population = consumer_population
-
-
-class BalancedConnection(PopulationConnection):
-
-
-    def __init__(self, consumer_population : ConsumerPopulation, config : dict):
-        super().__init__(consumer_population)
-        self.config = config
-
-    def build(self):
-        pass
-    
+        self.target_layer = target_layer

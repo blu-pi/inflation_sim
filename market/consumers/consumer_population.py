@@ -13,7 +13,7 @@ class ConsumerPopulation:
 
     def __init__(self, name: str, target_layer: Layer, config: dict = {}):
         self.name = name
-        self.segments = {}
+        self.segments : dict[str,ConsumerSegment] = {}
         self.target_layer = target_layer
         self.config = config
 
@@ -39,9 +39,8 @@ class ConsumerPopulation:
             if len(sizes) >= i:
                 size = sizes[i]   
 
-            bias = BiasMap(target_products)
             scaling = UnbiasedScale()
-            seg = ConsumerSegment(name,budget,size,bias_map=bias,prio_scaling=scaling)
+            seg = ConsumerSegment(name,budget,size,prio_scaling=scaling)
             self.segments[name] = seg
 
     def customizeSegments(self) -> None: 

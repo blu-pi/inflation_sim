@@ -6,19 +6,20 @@ from market.consumers.prio_scalars import PrioScaling
 from market.products.types import AnyProduct
 from util.priority import Priority
 
-#TODO call to create Prio band scalars based off completed bias map.
 
 class ConsumerSegment:
     """
     Mirror of basic Product class but for consumers. Individual consumers not used, treated as group with shared budget.
     """
 
-    def __init__(self, name: str, budget: float, size: int, bias_map: BiasMap, prio_scaling: PrioScaling):
+    def __init__(self, name: str, budget: float, size: int,  prio_scaling: PrioScaling):
         self.name = name
         self.budget = budget
         self.size = size
-        self.bias_map = bias_map
         self.base_prio_scaling = prio_scaling #base values
+
+    def wire(self, bias_map: BiasMap):
+        self.bias_map = bias_map
         self.weighted_prio_scaling = self.rescaleForBandSizes()
 
     def makeRelativeValueMap(self) -> dict[AnyProduct, tuple[float, Priority]]:

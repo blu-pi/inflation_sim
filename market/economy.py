@@ -45,8 +45,9 @@ class Economy:
 
         self.createLayers(arg_dicts)
         self.connectAllLayers()
-        #Now init consumer groups and add all to consumer population
-
+        if self.sim_args["include_demand"]:
+            pass
+            #Now init consumer groups and add all to consumer population
 
         self.layers : dict[AnyProduct, Layer]
         self.snapshots : dict[int,EconomySnapshot] = {}
